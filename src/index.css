@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Google Material 3 · Green Tonal (Light) ─────────────────────────── */
+:root {
+  --m3-primary: #256a44;
+  --m3-on-primary: #ffffff;
+  --m3-primary-container: #8fd6a8;
+  --m3-on-primary-container: #00210f;
+  --m3-secondary: #4c6355;
+  --m3-on-secondary: #ffffff;
+  --m3-secondary-container: #cfe9d5;
+  --m3-on-secondary-container: #0a2013;
+  --m3-tertiary: #3a646d;
+  --m3-on-tertiary: #ffffff;
+  --m3-tertiary-container: #bce9f3;
+  --m3-on-tertiary-container: #001f25;
+  --m3-error: #ba1a1a;
+  --m3-on-error: #ffffff;
+  --m3-error-container: #ffdad6;
+  --m3-on-error-container: #410002;
+  --m3-background: #f7fbf3;
+  --m3-on-background: #191c18;
+  --m3-surface: #f7fbf3;
+  --m3-on-surface: #191c18;
+  --m3-surface-variant: #dee6db;
+  --m3-on-surface-variant: #424940;
+  --m3-outline: #727970;
+  --m3-outline-variant: #c2c9bf;
+  --m3-surface-container: #ebf1e7;
+  --m3-surface-container-low: #f1f6ed;
+  --m3-surface-container-high: #e5ebe1;
+  --m3-surface-container-highest: #dfe6db;
+  --m3-inverse-surface: #2e322c;
+  --m3-inverse-on-surface: #f0f1eb;
+  --m3-inverse-primary: #9fdcb4;
+  --m3-surface-tint: #256a44;
+}
+
+@layer base {
+  :root {
+    --font-display: "Google Sans", "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-sans: "Roboto Flex", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--m3-background);
+    color: var(--m3-on-surface);
+    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dark body {
+    background-color: #0b110d;
+    color: #ecf3ee;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Custom subtle scrollbars for inner modals/drawers */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 120, 108, 0.25);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(180, 210, 190, 0.2);
+}
