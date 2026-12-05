@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: agrosense
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    # Install dependencies, then build the React client (Vite) + bundle the
+    # Express/Socket.IO server into a single dist/server.mjs via esbuild.
+    buildCommand: npm ci && npm run build
+    # AgroSense serves static + REST API + WebSocket on ONE Node process.
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      # Render injects PORT automatically on its free runtime.
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # --- PostgreSQL (free Neon database) ---
+      # Fill these in the Render dashboard, or leave the "sync: false" prompts.
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      # --- Session signing secret ---
+      - key: AUTH_SECRET
+        generateValue: true
+      # --- AI Assistant (optional, OpenAI-compatible). Leave blank to disable. ---
+      - key: AI_KEY
+        sync: false
+      - key: AI_BASE_URL
+        value: https://api.openai.com/v1
+      - key: AI_MODEL
+        value: gpt-4o-mini
