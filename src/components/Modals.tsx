@@ -19,6 +19,7 @@ import type {
   UserProfile,
   ZoneThreshold,
 } from '../types/telemetry';
+import { DEMO_EMAIL, DEMO_PASSWORD, DEMO_TOKEN, DEMO_USER, isDemoToken } from '../demo';
 
 interface AuthModalProps {
   open: boolean;
@@ -58,8 +59,18 @@ export function AuthModal({
 
   if (!open) return null;
 
+  function enterDemo() {
+    onAuthSuccess(DEMO_USER, DEMO_TOKEN);
+    setPassword('');
+    onClose();
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (mode === 'login' && email.trim().toLowerCase() === DEMO_EMAIL && password === DEMO_PASSWORD) {
+      enterDemo();
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
@@ -258,6 +269,19 @@ export function AuthModal({
                   : 'Sign In'}
               </button>
             </form>
+
+            <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3.5 text-[12.5px] text-amber-900 dark:text-amber-200">
+              <p className="font-semibold">Demo account</p>
+              <p className="mt-1 font-mono text-[12px]">{DEMO_EMAIL} / {DEMO_PASSWORD}</p>
+              <p className="mt-1">Frontend-only demo with sample data — no server access.</p>
+              <button
+                type="button"
+                onClick={enterDemo}
+                className="mt-2.5 w-full py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[13px] font-semibold cursor-pointer"
+              >
+                Use demo account
+              </button>
+            </div>
           </>
         )}
       </div>
@@ -403,6 +427,17 @@ export function AiAssistantDrawer({
     const priorHistory = messages.slice(-6).map((m) => ({ role: m.role, text: m.text }));
     setMessages((prev) => [...prev, { role: 'user', text: q }]);
     setPrompt('');
+    if (isDemoToken(token)) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          text: 'Demo mode (sample data): greenhouse conditions look stable in the demo telemetry. Sign in with a real account to query live PostgreSQL data with the AI assistant.',
+          meta: 'demo',
+        },
+      ]);
+      return;
+    }
     setLoading(true);
 
     try {

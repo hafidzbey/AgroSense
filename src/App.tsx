@@ -45,6 +45,7 @@ import {
   LogsAndSwaggerView,
   ZonesAndKeysView,
 } from './components/SecondaryViews';
+import { buildDemoOverview, isDemoToken } from './demo';
 import type {
   AlertItem,
   DashboardOverview,
@@ -61,6 +62,7 @@ export default function App() {
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
   const [activeZoneId, setActiveZoneId] = useState<number>(1);
   const [loading, setLoading] = useState(true);
+  const [isDemoData, setIsDemoData] = useState(false);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [avatarImgFailed, setAvatarImgFailed] = useState(false);
 
@@ -95,12 +97,19 @@ export default function App() {
       if (res.ok) {
         const data = (await res.json()) as DashboardOverview;
         setOverview(data);
+        setIsDemoData(false);
         if (data.activeZoneId) {
           setActiveZoneId(data.activeZoneId);
         }
+      } else {
+        // API unreachable (e.g. static demo deploy): labeled sample data.
+        setOverview(buildDemoOverview());
+        setIsDemoData(true);
       }
     } catch (err) {
       console.error('Failed to fetch telemetry overview:', err);
+      setOverview(buildDemoOverview());
+      setIsDemoData(true);
     } finally {
       setLoading(false);
     }
@@ -112,6 +121,7 @@ export default function App() {
 
   // Real-time Socket.IO bi-directional synchronization
   useEffect(() => {
+    if (isDemoToken(token)) return;
     const socket = io({
       path: '/socket.io',
       auth: token ? { token } : undefined,
@@ -197,6 +207,24 @@ export default function App() {
   }
 
   async function handleExportCsv() {
+    if (isDemoToken(token)) {
+      const rows = (overview?.history ?? []).map((r) =>
+        [r.recordedAt, r.indoorTempC, r.airMoisturePct, r.ecLevelMs, r.airCo2Ppm].join(',')
+      );
+      const blob = new Blob(
+        [['recordedAt,indoorTempC,airMoisturePct,ecLevelMs,airCo2Ppm (demo sample data)', ...rows].join('\n')],
+        { type: 'text/csv' }
+      );
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'agrosense-demo-telemetry.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      return;
+    }
     if (!token) {
       setAuthModalOpen(true);
       return;
@@ -223,6 +251,14 @@ export default function App() {
   }
 
   async function handleAcknowledgeAlert(alertId: number) {
+    if (isDemoToken(token)) {
+      setOverview((prev) =>
+        prev
+          ? { ...prev, alerts: prev.alerts.map((a) => (a.id === alertId ? { ...a, acknowledged: true } : a)) }
+          : prev
+      );
+      return;
+    }
     if (!token) {
       setAuthModalOpen(true);
       return;
@@ -529,6 +565,13 @@ export default function App() {
                       />
                     </div>
 
+                    {!loading && isDemoData && (
+                      <div className="absolute bottom-3 left-3 right-3 flex justify-center">
+                        <span className="px-3.5 py-1.5 rounded-xl bg-amber-100/95 text-[12px] font-semibold text-amber-900 shadow-md border border-amber-300">
+                          Demo data — sample telemetry (API unreachable)
+                        </span>
+                      </div>
+                    )}
                     {!loading && !latest && (
                       <div className="absolute bottom-3 left-3 right-3 flex justify-center">
                         <button
@@ -898,6 +941,10 @@ export default function App() {
         onAuthSuccess={(u, t) => {
           setUser(u);
           setToken(t);
+          if (isDemoToken(t) && !overview?.latest) {
+            setOverview(buildDemoOverview());
+            setIsDemoData(true);
+          }
         }}
         onLogout={() => {
           setUser(null);
